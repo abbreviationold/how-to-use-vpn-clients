@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>v2rayNG на Android</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Пошаговая настройка v2rayNG на Android: установка, геофайлы, правила маршрутизации для России и подключение профиля.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@600;700&family=Onest:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+
+<style>
+  :root {
+    --bg: #faf7f3;
+    --surface: #ffffff;
+    --ink: #1d1a16;
+    --muted: #6d6560;
+    --line: #e7dfd6;
+    --accent: #c2600b;
+    --accent-soft: #fbeee0;
+
+    --step: clamp(2rem, 5vw, 3.25rem);
+    --measure: 34rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131110;
+      --surface: #1c1a17;
+      --ink: #ece7e0;
+      --muted: #9e948b;
+      --line: #2f2a25;
+      --accent: #f0942f;
+      --accent-soft: #2b1f13;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #131110;
+    --surface: #1c1a17;
+    --ink: #ece7e0;
+    --muted: #9e948b;
+    --line: #2f2a25;
+    --accent: #f0942f;
+    --accent-soft: #2b1f13;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: clamp(1.75rem, 5vw, 4.5rem) 1.25rem clamp(3rem, 8vw, 6rem);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Onest", "Segoe UI", Roboto, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  main {
+    max-width: var(--measure);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--step);
+  }
+
+  h1, h2 {
+    font-family: "Golos Text", "Onest", system-ui, sans-serif;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 6vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  p { margin: 0; }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lead { color: var(--muted); }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .step-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+
+  .num {
+    flex: none;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+    padding-top: 0.1rem;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .ui {
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 0.05em 0.32em;
+    white-space: nowrap;
+  }
+
+  code {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.86em;
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    word-break: break-all;
+  }
+
+  .note {
+    font-size: 0.95rem;
+    color: var(--muted);
+    border-left: 2px solid var(--line);
+    padding-left: 0.9rem;
+  }
+
+  figure {
+    margin: 0.2rem 0 0;
+  }
+
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .shot { max-width: 17rem; }
+  .shot-wide { max-width: 100%; }
+
+  .shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .shots figure { flex: 1 1 12rem; max-width: 17rem; }
+
+  .snippet {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .snippet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .snippet-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .copy {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--accent);
+    border: 0;
+    border-radius: 7px;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .copy:hover { filter: brightness(1.08); }
+  .copy[data-done="true"] { background: var(--muted); }
+
+  .snippet pre {
+    margin: 0;
+    padding: 0.9rem;
+    max-height: 11rem;
+    overflow: auto;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--muted);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .outro,
+  .issues {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+    padding-top: var(--step);
+  }
+
+  .outro { gap: 0.9rem; }
+  .issues { gap: 1.4rem; }
+
+  .issue {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .issue h3 {
+    margin: 0;
+    font-family: "Golos Text", "Onest", system-ui, sans-serif;
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .issue p { color: var(--muted); }
+
+  .issue ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    color: var(--muted);
+  }
+
+  .issue ol li::marker { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<main>
+  <header class="intro">
+    <p class="eyebrow">v2rayNG · Android</p>
+    <h1>Настройка VPN на телефоне</h1>
+    <p class="lead">
+      Настройка займёт пять минут — потом всё работает само, возвращаться к настройкам
+      не придётся. Российские сайты и приложения идут напрямую, мимо VPN: они работают
+      как обычно, скорость на них не падает.
+    </p>
+  </header>
+
+  <section class="step" id="install">
+    <div class="step-head">
+      <span class="num">01</span>
+      <h2>Установить приложение</h2>
+    </div>
+    <div class="body">
+      <p>
+        Откройте страницу
+        <a href="https://github.com/2dust/v2rayNG/releases/latest" target="_blank" rel="noopener">последнего релиза v2rayNG</a>,
+        разверните список <span class="ui">Assets</span> и скачайте файл
+        <code>v2rayNG_X.X.X_arm64-v8a.apk</code> — он подходит почти всем современным телефонам.
+      </p>
+      <p>
+        Откройте скачанный файл и подтвердите установку — Android один раз спросит разрешение
+        устанавливать приложения из браузера.
+      </p>
+      <figure class="shot-wide">
+        <img src="assets/01-release-assets.webp" width="640" height="499" loading="lazy"
+             alt="Список файлов релиза на GitHub, выделен v2rayNG_2.2.6_arm64-v8a.apk">
+      </figure>
+    </div>
+  </section>
+
+  <section class="step" id="geo">
+    <div class="step-head">
+      <span class="num">02</span>
+      <h2>Подключить геофайлы</h2>
+    </div>
+    <div class="body">
+      <p>
+        Откройте меню слева вверху и выберите <span class="ui">Файлы ресурсов</span>.
+      </p>
+      <figure class="shot">
+        <img src="assets/02-menu-resources.webp" width="640" height="1366" loading="lazy"
+             alt="Боковое меню v2rayNG, выделен пункт «Файлы ресурсов»">
+      </figure>
+      <p>
+        Нажмите <span class="ui">Источник геофайлов</span> и выберите
+        <code>runetfreedom/russia-v2ray-rules-dat</code>, а затем — иконку загрузки в правом верхнем углу.
+        Когда в списке появятся <code>geosite.dat</code> и <code>geoip.dat</code> со свежей датой, шаг сделан.
+      </p>
+      <figure class="shot">
+        <img src="assets/03-geofiles-source.webp" width="640" height="1349" loading="lazy"
+             alt="Экран «Файлы ресурсов» с указанным источником geo-файлов и загруженными geosite.dat и geoip.dat">
+      </figure>
+    </div>
+  </section>
+
+  <section class="step" id="routing">
+    <div class="step-head">
+      <span class="num">03</span>
+      <h2>Импортировать правила маршрутизации</h2>
+    </div>
+    <div class="body">
+      <p>
+        Скопируйте набор правил:
+      </p>
+
+      <div class="snippet">
+        <div class="snippet-bar">
+          <span class="snippet-label">Набор правил маршрутизации</span>
+          <button class="copy" type="button" data-copy="#rules">Скопировать</button>
+        </div>
+        <pre id="rules">[{"domain":["domain:ru"],"enabled":true,"locked":false,"outboundTag":"direct","remarks":"rudomain"},{"domain":["geosite:ru-available-only-inside"],"enabled":true,"locked":true,"outboundTag":"direct","remarks":"russia_inside"},{"domain":["geosite:ru-blocked"],"enabled":true,"ip":["geoip:ru-blocked"],"locked":true,"outboundTag":"proxy","remarks":"geoip"},{"domain":["geosite:category-ads-all"],"enabled":true,"locked":false,"outboundTag":"block","remarks":"ads"},{"enabled":true,"ip":["geoip:private"],"locked":false,"outboundTag":"direct","remarks":"direct"},{"domain":["geosite:private"],"enabled":true,"locked":false,"outboundTag":"direct","remarks":"directsite"}]</pre>
+      </div>
+
+      <p>
+        Вернитесь в меню и откройте <span class="ui">Маршрутизация</span>.
+      </p>
+      <figure class="shot">
+        <img src="assets/04-menu-routing.webp" width="640" height="1364" loading="lazy"
+             alt="Боковое меню v2rayNG, выделен пункт «Маршрутизация»">
+      </figure>
+      <p>
+        Нажмите три точки в правом верхнем углу и выберите
+        <span class="ui">Импорт правил из буфера обмена</span>. Список заполнится сам —
+        в нём появятся <code>rudomain</code>, <code>russia_inside</code>, <code>geoip</code>,
+        <code>ads</code> и <code>direct</code>.
+      </p>
+      <div class="shots">
+        <figure>
+          <img src="assets/05-routing-menu.webp" width="640" height="1360" loading="lazy"
+               alt="Экран «Маршрутизация», выделены три точки в правом верхнем углу">
+        </figure>
+        <figure>
+          <img src="assets/06-routing-import.webp" width="640" height="1358" loading="lazy"
+               alt="Меню маршрутизации с пунктами импорта и экспорта правил">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="apps">
+    <div class="step-head">
+      <span class="num">04</span>
+      <h2>Выбрать приложения</h2>
+    </div>
+    <div class="body">
+      <p>
+        Откройте в меню
+        <span class="ui">Выбор приложений</span>.
+      </p>
+      <figure class="shot">
+        <img src="assets/07-menu-apps.webp" width="640" height="1349" loading="lazy"
+             alt="Боковое меню v2rayNG, выделен пункт «Выбор приложений»">
+      </figure>
+      <p>
+        Включите переключатель <span class="ui">Использовать выбор приложений</span> и отметьте нужные —
+        список ищется по названию. Отмеченные пойдут через VPN, остальные — напрямую.
+      </p>
+      <p class="note">
+        Переключатель <span class="ui">Режим обхода</span> меняет смысл списка на противоположный:
+        отмеченные приложения пойдут мимо VPN, а все остальные — через него.
+      </p>
+      <figure class="shot">
+        <img src="assets/08-apps-select.webp" width="640" height="1422" loading="lazy"
+             alt="Экран выбора приложений: включён переключатель «Использовать выбор приложений», отмечен Telegram">
+      </figure>
+    </div>
+  </section>
+
+  <section class="step" id="profile">
+    <div class="step-head">
+      <span class="num">05</span>
+      <h2>Добавить профиль</h2>
+    </div>
+    <div class="body">
+      <p>
+        Скопируйте присланную вам ссылку — она начинается с <code>https://</code>. Затем на главном
+        экране приложения нажмите три точки в правом верхнем углу и выберите
+        <span class="ui">Импорт из буфера обмена</span>.
+      </p>
+      <div class="shots">
+        <figure>
+          <img src="assets/09-profile-menu.webp" width="640" height="1351" loading="lazy"
+               alt="Главный экран v2rayNG, выделены три точки в правом верхнем углу">
+        </figure>
+        <figure>
+          <img src="assets/10-profile-import.webp" width="640" height="1366" loading="lazy"
+               alt="Меню добавления профиля, выделен пункт «Импорт из буфера обмена»">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="start">
+    <div class="step-head">
+      <span class="num">06</span>
+      <h2>Запустить</h2>
+    </div>
+    <div class="body">
+      <p>
+        Выберите импортированный профиль в списке и нажмите круглую кнопку внизу справа.
+        Android один раз спросит разрешение на VPN-подключение — разрешите. Внизу экрана
+        появится надпись <span class="ui">Соединено</span>, а в строке состояния телефона — значок VPN.
+      </p>
+      <figure class="shot">
+        <img src="assets/11-profile-start.webp" width="640" height="1366" loading="lazy"
+             alt="Главный экран v2rayNG с выбранным профилем и выделенной кнопкой запуска">
+      </figure>
+    </div>
+  </section>
+
+  <section class="outro">
+    <h2>Дальше ничего делать не нужно</h2>
+    <p>
+      VPN можно оставить включённым постоянно — выключать его перед российскими сайтами и приложениями не надо.
+      Если после перезагрузки телефона значок VPN пропал, откройте v2rayNG и нажмите кнопку запуска ещё раз.
+    </p>
+  </section>
+
+  <section class="issues" id="issues">
+    <h2>Если что-то не работает</h2>
+
+    <div class="issue">
+      <h3>Не подключается</h3>
+      <ol>
+        <li>
+          Нажмите три точки в правом верхнем углу и выберите
+          <span class="ui">Обновить подписку</span> — данные сервера подтянутся заново.
+        </li>
+        <li>
+          Если не помогло — скачайте свежую версию приложения и повторите первый шаг
+          этой инструкции.
+        </li>
+      </ol>
+    </div>
+
+    <div class="issue">
+      <h3>Банк или госуслуги ругаются на VPN</h3>
+      <p>
+        Значит правила маршрутизации не импортировались. Откройте
+        <span class="ui">Маршрутизация</span> и проверьте, что список не пустой — в нём должны быть
+        <code>rudomain</code>, <code>russia_inside</code>, <code>geoip</code>, <code>ads</code>
+        и <code>direct</code>. Если пусто, вернитесь к третьему шагу.
+      </p>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", async function () {
+      const source = document.querySelector(button.dataset.copy);
+      const text = source.textContent.trim();
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand("copy");
+        field.remove();
+      }
+
+      button.textContent = "Скопировано";
+      button.dataset.done = "true";
+      setTimeout(function () {
+        button.textContent = "Скопировать";
+        delete button.dataset.done;
+      }, 2000);
+    });
+  });
+</script>
+
+</body>
+</html>
